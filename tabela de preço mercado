@@ -1,0 +1,59 @@
+-- 1. Tabela: Regiões
+CREATE TABLE regioes (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL UNIQUE
+);
+
+-- 2. Tabela: Países
+CREATE TABLE paises (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL UNIQUE,
+    regiao_id INTEGER REFERENCES regioes(id)
+);
+
+-- 3. Tabela: Cidades
+CREATE TABLE cidades (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL,
+    pais_id INTEGER REFERENCES paises(id),
+    UNIQUE(nome, pais_id)
+);
+
+-- 4. Tabela: Empresas
+CREATE TABLE empresas (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(200) NOT NULL UNIQUE
+);
+
+-- 5. Tabela: IAs
+CREATE TABLE ias (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(100) NOT NULL UNIQUE
+);
+
+-- 6. Tabela: Tipos de Resfriamento
+CREATE TABLE tipos_resfriamento (
+    id SERIAL PRIMARY KEY,
+    tipo VARCHAR(100) NOT NULL UNIQUE
+);
+
+-- 7. Tabela Principal: Data Centers (Fato)
+CREATE TABLE data_centers (
+    id SERIAL PRIMARY KEY,
+    pais_id INTEGER NOT NULL REFERENCES paises(id),
+    cidade_id INTEGER NOT NULL REFERENCES cidades(id),
+    empresa_id INTEGER NOT NULL REFERENCES empresas(id),
+    ia_principal_id INTEGER REFERENCES ias(id),
+    tipo_resfriamento_id INTEGER REFERENCES tipos_resfriamento(id),
+    usuarios_milhoes DECIMAL(10,2),
+    consumo_agua_milhoes_l_ano DECIMAL(10,2),
+    interacoes_dia_milhoes DECIMAL(10,2),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+-- Índices para melhor performance
+CREATE INDEX idx_data_centers_pais ON data_centers(pais_id);
+CREATE INDEX idx_data_centers_cidade ON data_centers(cidade_id);
+CREATE INDEX idx_data_centers_empresa ON data_centers(empresa_id);
+CREATE INDEX idx_paises_regiao ON paises(regiao_id);
